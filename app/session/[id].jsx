@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform,
@@ -31,6 +31,8 @@ export default function SessionScreen() {
   const [partialResult, setPartialResult] = useState('');
   const [error, setError] = useState(null);
   const [processingStatus, setProcessingStatus] = useState('Evaluating with AI...');
+  const [thinkingWord, setThinkingWord] = useState('MorGueying');
+  const thinkingRef = useRef(null);
 
   useEffect(() => {
     getSubjectByIdAsync(id).then((s) => {
@@ -64,6 +66,22 @@ export default function SessionScreen() {
       Voice.destroy().catch(() => {});
     };
   }, []);
+
+  const THINKING_WORDS = ['Thinking', 'MorGueying', 'Guindoing', 'Kagning', 'Sixsevening', 'Pikouing'];
+
+  useEffect(() => {
+    if (step === STEPS.PROCESSING) {
+      let index = 0;
+      setThinkingWord(THINKING_WORDS[0]);
+      thinkingRef.current = setInterval(() => {
+        index = (index + 1) % THINKING_WORDS.length;
+        setThinkingWord(THINKING_WORDS[index]);
+      }, 2000);
+    } else {
+      clearInterval(thinkingRef.current);
+    }
+    return () => clearInterval(thinkingRef.current);
+  }, [step]);
 
   async function startListening() {
     setError(null);
@@ -137,7 +155,7 @@ export default function SessionScreen() {
     return (
       <View style={[styles.center, { paddingTop: insets.top }]}>
         <ActivityIndicator size="large" color={fieldColor} />
-        <Text style={styles.processingText}>{processingStatus}</Text>
+        <Text style={styles.processingText}>{thinkingWord}...</Text>
         <Text style={styles.processingSubText}>AI is analyzing your Feynman technique</Text>
       </View>
     );
